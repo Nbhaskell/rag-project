@@ -255,9 +255,10 @@ The longer list, with how I would measure each, is in [IMPROVE-NOTES.md](notes/I
 2. **Prompt injection.** Measured at 32/45 and not solved. Next: a check that refuses an answer whose numbers do not
    appear in the retrieved passages, screening instruction-like text in questions, and testing injection through the
    documents themselves (the documents are trusted here, which stops being true if uploads are ever allowed).
-3. **A reranker, then hybrid search.** Retrieval finds the right chunk in most cases but ranks it first only 75 to 83% of the
-   time. A cross-encoder over 10 to 20 candidates is the easiest experiment to explain and measure; keyword
-   search (BM25) would help with exact names and prices.
+3. **A reranker.** Retrieval finds the right chunk in most cases but ranks it first only 75 to 83% of the
+   time. A cross-encoder over 10 to 20 candidates is the easiest experiment to explain and measure.
+   Hybrid search (BM25 plus embeddings) was tested and not added: it did not improve retrieval on either question set.
+   The numbers are in [DECISIONS.md](DECISIONS.md).
 4. **A better way to pick sources.** Have the model name the passages it used instead of guessing from the answer's
    wording, and measure it against hand-marked answers.
 5. **Style checks in the harness.** A prompt change can leave every pass/fail untouched and still change how answers
@@ -285,7 +286,7 @@ data refresh.
 | [Connecting n8n](n8n/README.md) | Two ready-made workflows: ask the documents, and an upload form |
 | [IMPROVE-NOTES.md](notes/IMPROVE-NOTES.md) | What I'd improve, in full |
 | [SECURITY.md](SECURITY.md) | How to report a vulnerability, and what is in scope |
-| [DECISIONS.md](DECISIONS.md) | Settings chosen for the public repository |
+| [DECISIONS.md](DECISIONS.md) | Decisions for the public repository, and why hybrid search was not added |
 
 ## Project layout
 

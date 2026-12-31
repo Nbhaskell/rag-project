@@ -28,3 +28,19 @@ The repository is public. These GitHub settings were chosen for it:
 - **The made-up business documents keep their own voice:** the wording rules do not apply in `demo_docs/` and `samples/`. Every other check applies there.
 - `eval_runs/published/` and `site/` are scanned in full, with no exclusion: they repeat only the permitted placeholders, and a real address in a new run must be found.
 - When the guard was added, all tracked files had no personal-information finding. The 10 wording warnings at that time (in `README.md`, `IMPROVE-NOTES.md`, `PORTFOLIO-TODO.md` and `n8n/README.md`) were left as they are.
+
+## Hybrid search not added (2026-11-16)
+
+Hybrid search (keyword search merged with the embedding search) was tested and not added. It did not improve retrieval on either question set, and most settings made it worse.
+
+- **Method:** a BM25 keyword index over the 47 chunks of the daycare documents, merged with the embedding results by Reciprocal Rank Fusion. Each query (the question, and each part of a split question) kept the same number of passages as the current search (`TOP_K` 4, `SUB_TOP_K` 2). The retrieval checks of `run_eval.py` were run on `eval_questions.json` and `eval_questions_fresh.json` at commit 98e4f60. Twelve merge settings were tried: 10 or all 47 candidates per list, fusion constant 60 or 10, and embedding weight 1, 2 or 4.
+- **Result:**
+
+  | Search | Main set: fact found | Main set: fact in the top chunk | Fresh set: fact found | Fresh set: fact in the top chunk |
+  |---|---|---|---|---|
+  | Embeddings only (current) | 59/59 | 44 | 45/46 | 38 |
+  | Hybrid, usual settings (10 candidates, constant 60, weight 1) | 54/59 | 41 | 41/46 | 33 |
+  | Hybrid, best setting (constant 10, weight 4) | 58/59 | 43 | 45/46 | 37 |
+
+- **Cause:** the embedding search already finds almost every fact, the index is small, and the documents contain few codes or special names, which is where keyword search helps most. The keyword list moved passages that share common words above the correct passage (`weight-limit` went from rank 1 to not retrieved). The best setting was the one that gave the keyword list the least weight. The one fact that the embedding search misses in the fresh set stayed missed.
+- **Limits:** only retrieval was measured, not the answers or the Sources line. The BM25 index was a small one written for the test, not a library, and the test code was not kept in the repository. The result applies to these documents; a larger document set with part numbers or product names can give a different result, and the test is then worth a repeat.
