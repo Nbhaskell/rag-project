@@ -35,6 +35,8 @@ measure it. Keep the README version short: pick the 4 to 6 strongest and cut the
 - Best second experiment after deployment: easy to explain, easy to measure.
 
 ### Hybrid search (keyword plus vector)
+- **Tested on 2026-11-16 and not added:** no improvement on either question set. Method and numbers are in
+  [DECISIONS.md](../DECISIONS.md). Worth a repeat only on a larger corpus with codes or product names.
 - **Why:** exact terms such as names, codes and prices can be missed by embeddings alone.
 - **How:** BM25 (or SQLite FTS) plus the existing vector search, merged by rank.
 - **Measure:** retrieval hit rate on questions that hinge on an exact phrase.
